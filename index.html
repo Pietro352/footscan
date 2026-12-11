@@ -550,6 +550,9 @@
         .sportchip { display: inline-flex; align-items: center; gap: 7px; }
         .sportchip svg { width: 17px; height: 17px; }
         #sportBar { margin-top: 20px; margin-bottom: 14px; }
+        #sportSeg { cursor: grab; }
+        #sportSeg.dragging { cursor: grabbing; user-select: none; }
+        #sportSeg.dragging .chip { cursor: grabbing; }
         .minor { display: flex; flex-direction: column; gap: 8px; }
         .minor-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 2px; border-bottom: 1px solid var(--line); }
         .minor-row:last-child { border-bottom: 0; }
@@ -1579,7 +1582,9 @@
                 <div id="topContainer"><div class="note">Caricamento dei risultati principali…</div></div>
             </section>
             <div class="chipbar" id="sportBar">
+                <button type="button" class="chipnav" id="sportPrev" aria-label="Sport precedenti" title="Indietro" disabled><svg><use href="#i-left"/></svg></button>
                 <div class="chips" id="sportSeg" role="group" aria-label="Sport"></div>
+                <button type="button" class="chipnav" id="sportNext" aria-label="Altri sport" title="Avanti"><svg><use href="#i-right"/></svg></button>
             </div>
             <div class="controls">
                 <div class="seg viewseg" id="viewSeg" role="group" aria-label="Vista"></div>
@@ -2296,6 +2301,7 @@
                 const active = s.id === selectedSport;
                 return `<button type="button" class="chip sportchip${active ? ' active' : ''}" data-sport="${s.id}" aria-pressed="${active ? 'true' : 'false'}" title="${escapeHtml(s.name)}"><svg aria-hidden="true"><use href="#${s.icon}"/></svg>${escapeHtml(s.name)}</button>`;
             }).join('');
+            updateSportNav();
         }
 
         // ---- Campionati minori italiani (calcio) ----
@@ -2689,6 +2695,66 @@
             if (window.ResizeObserver) new ResizeObserver(updateChipNav).observe(chips);
             document.fonts?.ready.then(updateChipNav);
             updateChipNav();
+        }
+
+        // ---- Frecce del selettore sport (desktop) ----
+        // Stesso schema del selettore competizioni: le frecce scorrono la
+        // barra di ~3/4 della larghezza visibile; su mobile resta lo swipe.
+        function updateSportNav() {
+            const chips = $('sportSeg');
+            if (!chips) return;
+            const max = chips.scrollWidth - chips.clientWidth;
+            $('sportBar').classList.toggle('noscroll', max <= 2);
+            $('sportPrev').disabled = chips.scrollLeft <= 2;
+            $('sportNext').disabled = chips.scrollLeft >= max - 2;
+        }
+
+        function setupSportNav() {
+            const chips = $('sportSeg');
+            if (!chips) return;
+            const step = dir => chips.scrollBy({ left: dir * Math.max(160, chips.clientWidth * 0.75), behavior: 'smooth' });
+            $('sportPrev').addEventListener('click', () => step(-1));
+            $('sportNext').addEventListener('click', () => step(1));
+            chips.addEventListener('scroll', updateSportNav, { passive: true });
+            addEventListener('resize', updateSportNav);
+            if (window.ResizeObserver) new ResizeObserver(updateSportNav).observe(chips);
+            document.fonts?.ready.then(updateSportNav);
+            updateSportNav();
+
+            // ---- Trascinamento col mouse (desktop) ----
+            // Solo mouse: il touch usa lo swipe nativo. Un click senza
+            // trascinamento seleziona la chip normalmente; se si trascina
+            // oltre una piccola soglia, il click che segue viene soppresso.
+            let dragStartX = 0, dragStartLeft = 0, dragDown = false, dragMoved = false, suppressClick = false;
+            chips.addEventListener('pointerdown', e => {
+                if (e.pointerType !== 'mouse' || e.button !== 0) return;
+                dragDown = true; dragMoved = false;
+                dragStartX = e.clientX; dragStartLeft = chips.scrollLeft;
+                chips.setPointerCapture(e.pointerId);
+            });
+            chips.addEventListener('pointermove', e => {
+                if (!dragDown) return;
+                const dx = e.clientX - dragStartX;
+                if (!dragMoved && Math.abs(dx) <= 6) return;
+                dragMoved = true;
+                chips.classList.add('dragging');
+                chips.scrollLeft = dragStartLeft - dx;
+            });
+            const endDrag = () => {
+                if (!dragDown) return;
+                dragDown = false;
+                chips.classList.remove('dragging');
+                if (dragMoved) suppressClick = true;
+                dragMoved = false;
+            };
+            chips.addEventListener('pointerup', endDrag);
+            chips.addEventListener('pointercancel', endDrag);
+            chips.addEventListener('click', e => {
+                if (!suppressClick) return;
+                suppressClick = false;
+                e.preventDefault();
+                e.stopPropagation();
+            }, true);
         }
 
         // ---- Classifiche (ESPN) ----
@@ -3438,6 +3504,7 @@
             renderLeagueFilters();
             renderSportSeg();
             setupChipNav();
+            setupSportNav();
             updateDateUI();
             load().then(scheduleTick);
             loadTop();

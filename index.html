@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Footscan</title>
-    <meta name="description" content="Footscan: risultati in diretta, marcatori, classifiche e dettagli delle partite di calcio, con dati reali e aggiornati.">
+    <meta name="description" content="Footscan: risultati in diretta di 20 sport, pronostici e le tue squadre, con dati reali e aggiornati.">
     <meta name="theme-color" content="#111214" id="metaTheme">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="icon" type="image/png" sizes="96x96" href="favicon-96.png">
@@ -13,8 +13,8 @@
     <link rel="canonical" href="https://pietro352.github.io/footscan/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Footscan">
-    <meta property="og:title" content="Footscan · Risultati e classifiche di calcio">
-    <meta property="og:description" content="Footscan: risultati in diretta, marcatori, classifiche e dettagli delle partite di calcio, con dati reali e aggiornati.">
+    <meta property="og:title" content="Footscan · Risultati live di 20 sport">
+    <meta property="og:description" content="Footscan: risultati in diretta di 20 sport, pronostici e le tue squadre, con dati reali e aggiornati.">
     <meta property="og:url" content="https://pietro352.github.io/footscan/">
     <meta property="og:image" content="https://pietro352.github.io/footscan/og-image.png">
     <meta property="og:locale" content="it_IT">
@@ -545,6 +545,24 @@
             border-color: var(--text);
             color: var(--bg);
         }
+
+        /* ---- Selettore sport, leghe minori, preferite e pronostici ---- */
+        .sportchip { display: inline-flex; align-items: center; gap: 7px; }
+        .sportchip svg { width: 17px; height: 17px; }
+        #sportBar { margin-bottom: 14px; }
+        .minor { display: flex; flex-direction: column; gap: 8px; }
+        .minor-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 2px; border-bottom: 1px solid var(--line); }
+        .minor-row:last-child { border-bottom: 0; }
+        .minor-row .mname { font-weight: 600; }
+        .minor-row .mnote { color: var(--muted); font-size: 0.88rem; }
+        .soon { flex-shrink: 0; font-size: 0.78rem; font-weight: 600; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+        .favchips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+        .favchip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--accent); border-radius: 999px; padding: 4px 6px 4px 10px; font-size: 0.88rem; }
+        .favchip button { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 1rem; line-height: 1; padding: 0 4px; }
+        .pred { display: flex; flex-direction: column; gap: 12px; }
+        .pred-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .pred-row input { width: 64px; padding: 8px 10px; font-size: 1.05rem; text-align: center; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); }
+        .pred-note { color: var(--muted); font-size: 0.88rem; }
 
         .favbar {
             align-self: flex-start;
@@ -1359,6 +1377,8 @@
         body[data-mode="standings"] .days,
         body[data-mode="standings"] #statusSeg,
         body[data-mode="standings"] #favSection,
+        body[data-mode="standings"] #topSection,
+        body[data-mode="standings"] #sportBar,
         body[data-mode="standings"] #favHint { display: none; }
 
         /* ---- Classifica ---- */
@@ -1505,6 +1525,27 @@
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
         <defs>
             <symbol id="i-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.3l3.6 2.6-1.4 4.2H9.8L8.4 9.9z" fill="currentColor"/><path d="M12 7.3V2.8M15.6 9.9l4.2-1.4M14.2 14.1l2.6 3.6M9.8 14.1l-2.6 3.6M8.4 9.9L4.2 8.5" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/></symbol>
+            <symbol id="i-basket" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 3v18M3.5 9.5c5 2.5 12 2.5 17 0M3.5 14.5c5-2.5 12-2.5 17 0" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+            <symbol id="i-amfoot" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="5.5" transform="rotate(-30 12 12)" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9.5 10.5l5 3M10.5 8.5l1 1.5M13 14l1 1.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+            <symbol id="i-baseball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6 5c3 2 3 12 0 14M18 5c-3 2-3 12 0 14" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+            <symbol id="i-hockey" viewBox="0 0 24 24"><path d="M7 3v11a4 4 0 0 0 4 4h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="17" cy="19" r="1.6" fill="currentColor"/></symbol>
+            <symbol id="i-tennis" viewBox="0 0 24 24"><ellipse cx="10" cy="8" rx="5.5" ry="6.5" transform="rotate(-30 10 8)" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M13.5 12.5L19 20M6 6l8 5M7.5 10.5l7 4" fill="none" stroke="currentColor" stroke-width="1.2"/></symbol>
+            <symbol id="i-golf" viewBox="0 0 24 24"><path d="M6 21V4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6 4h9l-2.5 3L15 10H6z" fill="currentColor"/><circle cx="17.5" cy="18.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+            <symbol id="i-racing" viewBox="0 0 24 24"><path d="M6 21V3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6 4h12l-3 4 3 4H6z" fill="currentColor"/></symbol>
+            <symbol id="i-rugby" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9.5" ry="6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 8.5l8 7M16 8.5l-8 7" fill="none" stroke="currentColor" stroke-width="1.2"/></symbol>
+            <symbol id="i-cricket" viewBox="0 0 24 24"><path d="M14 4l6 6-2 2-6-6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 8L5 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="17" cy="17" r="2.4" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+            <symbol id="i-volley" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 3c-3 4-3 8 0 12M5 8c4 1 8 4 9 8M19 8c-4 1-8 4-9 8" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol>
+            <symbol id="i-handball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5 12h14M8 7l8 10M16 7l-8 10" fill="none" stroke="currentColor" stroke-width="1.2"/></symbol>
+            <symbol id="i-fhockey" viewBox="0 0 24 24"><path d="M8 3v10a5 5 0 0 0 5 5h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="17" cy="19" r="1.6" fill="currentColor"/></symbol>
+            <symbol id="i-lacrosse" viewBox="0 0 24 24"><ellipse cx="12" cy="7" rx="4" ry="5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 12v9M9 15.5h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="17" cy="19" r="1.5" fill="currentColor"/></symbol>
+            <symbol id="i-softball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 4v4l-3 3M12 20v-4l3-3" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol>
+            <symbol id="i-waterpolo" viewBox="0 0 24 24"><circle cx="12" cy="9" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4 17c2-1.5 4-1.5 6 0s4 1.5 6 0M4 20.5c2-1.5 4-1.5 6 0s4 1.5 6 0" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+            <symbol id="i-afl" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9.5" ry="6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 6v12" fill="none" stroke="currentColor" stroke-width="1.2"/></symbol>
+            <symbol id="i-boxing" viewBox="0 0 24 24"><path d="M7 21v-3a5 5 0 0 1 2-4l1-1V9a4 4 0 0 1 8 0v5a5 5 0 0 1-5 5h-2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 21h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+            <symbol id="i-mma" viewBox="0 0 24 24"><path d="M9 3h6l5 5v8l-5 5H9l-5-5V8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+            <symbol id="i-esports" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="11" rx="5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 11v4M6 13h4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="16" cy="12" r="1.1" fill="currentColor"/><circle cx="18.5" cy="14.5" r="1.1" fill="currentColor"/></symbol>
+            <symbol id="i-athletics" viewBox="0 0 24 24"><circle cx="14" cy="4.5" r="1.8" fill="currentColor"/><path d="M6 20l3-5 2-2 1-3 4-1 2 2M11 13l-2 3 3 4M14 9l-1 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+            <symbol id="i-olympics" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="7" cy="9" r="3.2"/><circle cx="12" cy="9" r="3.2"/><circle cx="17" cy="9" r="3.2"/><circle cx="9.5" cy="14" r="3.2"/><circle cx="14.5" cy="14" r="3.2"/></g></symbol>
             <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
             <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.8 0-.9-.6-1.3-.6-2.2 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7.5" r="1.2" fill="currentColor"/><circle cx="15" cy="7.8" r="1.2" fill="currentColor"/></symbol>
             <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
@@ -1522,7 +1563,7 @@
         <div class="wrap">
             <div class="brand">
                 <h1>Footscan</h1>
-                <span class="tagline">Risultati, marcatori e dettagli delle partite</span>
+                <span class="tagline">Risultati live di 20 sport, pronostici e le tue squadre</span>
             </div>
             <div class="theme-wrap">
                 <button type="button" class="iconbtn" id="themeBtn" aria-haspopup="true" aria-expanded="false" aria-label="Impostazioni" title="Impostazioni"><svg><use href="#i-gear"/></svg></button>
@@ -1533,6 +1574,13 @@
 
     <div class="wrap">
         <main>
+            <section class="section" id="topSection">
+                <div class="section-head"><span class="live-dot" aria-hidden="true"></span><h2>Risultati principali di oggi</h2><span class="count" id="topCount"></span></div>
+                <div id="topContainer"><div class="note">Caricamento dei risultati principali…</div></div>
+            </section>
+            <div class="chipbar" id="sportBar">
+                <div class="chips" id="sportSeg" role="group" aria-label="Sport"></div>
+            </div>
             <div class="controls">
                 <div class="seg viewseg" id="viewSeg" role="group" aria-label="Vista"></div>
                 <div class="dayhead">
@@ -1556,12 +1604,12 @@
                     <div class="chips" id="leagueFilterContainer" role="group" aria-label="Competizioni"></div>
                     <button type="button" class="chipnav" id="chipNext" aria-label="Altre competizioni" title="Avanti"><svg><use href="#i-right"/></svg></button>
                 </div>
-                <p class="favhint" id="favHint">Tocca la stella accanto a una squadra per sceglierla come preferita. Tocca una partita per vedere marcatori, statistiche e video.</p>
+                <p class="favhint" id="favHint">Tocca la stella accanto a una squadra per aggiungerla alle tue preferite. Tocca una partita per vedere marcatori, statistiche e video.</p>
             </div>
 
             <section class="section" id="favSection" hidden>
                 <div class="section-head">
-                    <h2>La tua squadra</h2>
+                    <h2>Le mie squadre</h2>
                 </div>
                 <div id="favContainer"></div>
             </section>
@@ -1585,39 +1633,122 @@
     <script>
         // I dati live arrivano da ESPN (API pubblica, senza chiave) direttamente dal browser.
         // Se ESPN non fosse raggiungibile si ripiega su data/matches.json (aggiornato da GitHub Actions).
-        const ESPN_URL = 'https://site.api.espn.com/apis/site/v2/sports/soccer';
-        const ESPN_STANDINGS_URL = 'https://site.api.espn.com/apis/v2/sports/soccer'; // classifiche
-        const FALLBACK_URL = 'data/matches.json';
-        const FAV_KEY = 'footscan:favorite';
+        // Dati live: ESPN pubblica (senza chiave), direttamente dal browser.
+        // Stesso schema per tutti gli sport: /sports/{sport}/{lega}/scoreboard
+        // Classifiche: /apis/v2/sports/{sport}/{lega}/standings
+        // Dettaglio:  /sports/{sport}/{lega}/summary?event={id}
+        // Solo il calcio è verificato sul campo in questo repo. Gli altri sport
+        // usano lo stesso schema ESPN, ma la copertura di ogni lega va verificata:
+        // se ESPN non la serve, la lega risulta "non disponibile" — mai dati inventati.
+        // Il fallback data/matches.json è legacy (calcio, da una GitHub Action
+        // non più usata): non viene ampliato e non è il meccanismo live.
+        const ESPN_BASE = 'https://site.api.espn.com/apis/site/v2/sports';
+        const ESPN_STANDINGS_BASE = 'https://site.api.espn.com/apis/v2/sports';
+        const FALLBACK_URL = 'data/matches.json'; // legacy, solo calcio
+        const FAV_KEY = 'footscan:favorite'; // legacy: singola preferita (migrata in FAVS_KEY)
+        const FAVS_KEY = 'footscan:favorites';
+        const PRED_KEY = 'footscan:predictions';
+        const USER_KEY = 'footscan:user-id';
         const THEME_KEY = 'footscan:theme';
 
-        const DAYS_BACK = 3;
-        const DAYS_AHEAD = 6;
-        const STRIP_RADIUS = 7;          // giorni mostrati ai due lati della data scelta
-        const LIVE_REFRESH_MS = 45000;   // con partite in corso o in partenza
-        const IDLE_REFRESH_MS = 180000;  // altrimenti
-        const FULL_REFRESH_MS = 300000;  // ricarica completa della finestra di giorni
-        const DETAIL_REFRESH_MS = 30000; // dettaglio di una partita in diretta
-
-        const LIVE_STATUSES = ['IN_PLAY', 'PAUSED', 'LIVE'];
-        const UPCOMING_STATUSES = ['SCHEDULED', 'TIMED'];
-
-        const leagues = [
-            { slug: 'fifa.world', code: 'WC', name: 'Mondiali' },
-            { slug: 'uefa.euro', code: 'EC', name: 'Europei' },
-            { slug: 'uefa.champions', code: 'CL', name: 'Champions League' },
-            { slug: 'uefa.europa', code: 'EL', name: 'Europa League' },
-            { slug: 'uefa.europa.conf', code: 'ECL', name: 'Conference League' },
-            { slug: 'ita.1', code: 'SA', name: 'Serie A' },
-            { slug: 'eng.1', code: 'PL', name: 'Premier League' },
-            { slug: 'esp.1', code: 'PD', name: 'La Liga' },
-            { slug: 'ger.1', code: 'BL1', name: 'Bundesliga' },
-            { slug: 'fra.1', code: 'FL1', name: 'Ligue 1' },
-            { slug: 'eng.2', code: 'ELC', name: 'Championship' },
-            { slug: 'ned.1', code: 'DED', name: 'Eredivisie' },
-            { slug: 'por.1', code: 'PPL', name: 'Primeira Liga' },
-            { slug: 'bra.1', code: 'BSA', name: 'Brasile Serie A' }
+        // Ogni sport ha le sue leghe ESPN. `espn` è il segmento ESPN
+        // (di solito uguale allo sport); `standings` dice se la classifica
+        // ha senso per quello sport (no per tennis, golf, F1, boxe, MMA…).
+        // `top` è la lega di punta usata per i "Risultati principali di oggi".
+        // Il calcio è primo ed è sempre il default all'apertura.
+        const SPORTS = [
+            { id: 'soccer', name: 'Calcio', icon: 'i-ball', espn: 'soccer', standings: true, top: 'CL', leagues: [
+                { slug: 'fifa.world', code: 'WC', name: 'Mondiali' },
+                { slug: 'uefa.euro', code: 'EC', name: 'Europei' },
+                { slug: 'uefa.champions', code: 'CL', name: 'Champions League' },
+                { slug: 'uefa.europa', code: 'EL', name: 'Europa League' },
+                { slug: 'uefa.europa.conf', code: 'ECL', name: 'Conference League' },
+                { slug: 'ita.1', code: 'SA', name: 'Serie A' },
+                { slug: 'ita.2', code: 'SB', name: 'Serie B' },
+                { slug: 'ita.3', code: 'SC', name: 'Serie C' },
+                { slug: 'eng.1', code: 'PL', name: 'Premier League' },
+                { slug: 'esp.1', code: 'PD', name: 'La Liga' },
+                { slug: 'ger.1', code: 'BL1', name: 'Bundesliga' },
+                { slug: 'fra.1', code: 'FL1', name: 'Ligue 1' },
+                { slug: 'eng.2', code: 'ELC', name: 'Championship' },
+                { slug: 'ned.1', code: 'DED', name: 'Eredivisie' },
+                { slug: 'por.1', code: 'PPL', name: 'Primeira Liga' },
+                { slug: 'bra.1', code: 'BSA', name: 'Brasile Serie A' }
+            ]},
+            { id: 'basketball', name: 'Basket', icon: 'i-basket', espn: 'basketball', standings: true, top: 'NBA', leagues: [
+                { slug: 'nba', code: 'NBA', name: 'NBA' },
+                { slug: 'wnba', code: 'WNBA', name: 'WNBA' },
+                { slug: 'mens-college-basketball', code: 'NCAA', name: 'NCAA Basket' }
+            ]},
+            { id: 'american-football', name: 'Football USA', icon: 'i-amfoot', espn: 'american-football', standings: true, top: 'NFL', leagues: [
+                { slug: 'nfl', code: 'NFL', name: 'NFL' },
+                { slug: 'college-football', code: 'NCAAF', name: 'NCAA Football' }
+            ]},
+            { id: 'baseball', name: 'Baseball', icon: 'i-baseball', espn: 'baseball', standings: true, top: 'MLB', leagues: [
+                { slug: 'mlb', code: 'MLB', name: 'MLB' }
+            ]},
+            { id: 'ice-hockey', name: 'Hockey', icon: 'i-hockey', espn: 'ice-hockey', standings: true, top: 'NHL', leagues: [
+                { slug: 'nhl', code: 'NHL', name: 'NHL' }
+            ]},
+            { id: 'tennis', name: 'Tennis', icon: 'i-tennis', espn: 'tennis', standings: false, top: 'ATP', leagues: [
+                { slug: 'atp', code: 'ATP', name: 'ATP' },
+                { slug: 'wta', code: 'WTA', name: 'WTA' }
+            ]},
+            { id: 'golf', name: 'Golf', icon: 'i-golf', espn: 'golf', standings: false, top: 'PGA', leagues: [
+                { slug: 'pga', code: 'PGA', name: 'PGA' },
+                { slug: 'lpga', code: 'LPGA', name: 'LPGA' }
+            ]},
+            { id: 'racing', name: 'Formula 1', icon: 'i-racing', espn: 'racing', standings: false, top: 'F1', leagues: [
+                { slug: 'f1', code: 'F1', name: 'Formula 1' }
+            ]},
+            { id: 'rugby', name: 'Rugby', icon: 'i-rugby', espn: 'rugby', standings: false, top: 'URC', leagues: [
+                { slug: 'urc', code: 'URC', name: 'United Rugby Championship' },
+                { slug: 'top-14', code: 'T14', name: 'Top 14' }
+            ]},
+            { id: 'cricket', name: 'Cricket', icon: 'i-cricket', espn: 'cricket', standings: false, top: 'IPL', leagues: [
+                { slug: 'ipl', code: 'IPL', name: 'IPL' },
+                { slug: 'bbl', code: 'BBL', name: 'Big Bash League' }
+            ]},
+            { id: 'volleyball', name: 'Pallavolo', icon: 'i-volley', espn: 'volleyball', standings: false, top: 'SUPERLEGA', leagues: [
+                { slug: 'italy-superlega', code: 'SUPERLEGA', name: 'Superlega' },
+                { slug: 'ncaa-volleyball', code: 'NCAAV', name: 'NCAA Pallavolo' }
+            ]},
+            { id: 'handball', name: 'Pallamano', icon: 'i-handball', espn: 'handball', standings: false, top: 'HBL', leagues: [
+                { slug: 'bundesliga', code: 'HBL', name: 'Bundesliga' },
+                { slug: 'ehf-champions-league', code: 'EHFC', name: 'Champions League' }
+            ]},
+            { id: 'field-hockey', name: 'Hockey prato', icon: 'i-fhockey', espn: 'field-hockey', standings: false, top: 'FIH', leagues: [
+                { slug: 'fih-pro-league', code: 'FIH', name: 'FIH Pro League' }
+            ]},
+            { id: 'lacrosse', name: 'Lacrosse', icon: 'i-lacrosse', espn: 'lacrosse', standings: false, top: 'NLL', leagues: [
+                { slug: 'nll', code: 'NLL', name: 'NLL' },
+                { slug: 'pll', code: 'PLL', name: 'PLL' }
+            ]},
+            { id: 'softball', name: 'Softball', icon: 'i-softball', espn: 'softball', standings: false, top: 'NCAASB', leagues: [
+                { slug: 'ncaa-softball', code: 'NCAASB', name: 'NCAA Softball' }
+            ]},
+            { id: 'water-polo', name: 'Pallanuoto', icon: 'i-waterpolo', espn: 'water-polo', standings: false, top: 'FINA', leagues: [
+                { slug: 'fina-world-league', code: 'FINA', name: 'World League' }
+            ]},
+            { id: 'australian-rules', name: 'Football australiano', icon: 'i-afl', espn: 'australian-rules', standings: false, top: 'AFL', leagues: [
+                { slug: 'afl', code: 'AFL', name: 'AFL' }
+            ]},
+            { id: 'boxing', name: 'Pugilato', icon: 'i-boxing', espn: 'boxing', standings: false, top: 'BOX', leagues: [
+                { slug: 'boxing', code: 'BOX', name: 'Boxe' }
+            ]},
+            { id: 'mma', name: 'MMA', icon: 'i-mma', espn: 'mma', standings: false, top: 'UFC', leagues: [
+                { slug: 'ufc', code: 'UFC', name: 'UFC' }
+            ]},
+            { id: 'esports', name: 'eSports', icon: 'i-esports', espn: 'esports', standings: false, top: 'LOL', leagues: [
+                { slug: 'lol', code: 'LOL', name: 'League of Legends' }
+            ]},
+            { id: 'athletics', name: 'Atletica', icon: 'i-athletics', espn: 'olympics', standings: false, top: 'OLY', leagues: [
+                { slug: 'summer-olympics', code: 'OLY', name: 'Giochi Olimpici' }
+            ]}
         ];
+
+        // Elenco piatto delle leghe, con sport e segmento ESPN allegati.
+        const leagues = SPORTS.flatMap(s => s.leagues.map(l => ({ ...l, sport: s.id, espn: s.espn })));
 
         const THEMES = [
             { id: 'auto', name: 'Auto', swatch: 'linear-gradient(135deg, #111214 50%, #f7f6f2 50%)', dot: '#e9b35f' },
@@ -1637,6 +1768,10 @@
         const favHint = $('favHint');
         const favSection = $('favSection');
         const favContainer = $('favContainer');
+        const sportSeg = $('sportSeg');
+        const topSection = $('topSection');
+        const topContainer = $('topContainer');
+        const topCount = $('topCount');
         const updatedEl = $('updated');
         const dlg = $('matchDialog');
         const dlgTop = $('dlgTop');
@@ -1662,7 +1797,10 @@
         let requestId = 0;
         let inflight = null;
         let tickTimer = null;
-        let favorite = readFavorite();
+        let favorites = readFavorites();
+        let selectedSport = 'soccer'; // il calcio è sempre il default all'apertura
+        let topMatches = new Map(); // id -> partita (solo per "Risultati principali di oggi")
+        let topLoaded = false;
         let openId = null;
         let openTab = 'cronaca';
         let dlgMatch = null;
@@ -1714,28 +1852,38 @@
             element.innerHTML = html;
         }
 
-        // ---- Squadra preferita ----
-        function readFavorite() {
+        // ---- Le mie squadre (preferite, più squadre) ----
+        // La vecchia chiave singola `footscan:favorite` viene migrata
+        // alla prima apertura nella lista `footscan:favorites`.
+        function readFavorites() {
             try {
-                const value = JSON.parse(localStorage.getItem(FAV_KEY) || 'null');
-                return value && value.key ? value : null;
-            } catch (e) {
-                return null;
-            }
+                const list = JSON.parse(localStorage.getItem(FAVS_KEY) || '[]');
+                if (Array.isArray(list) && list.length) return list.filter(f => f && f.key);
+            } catch (e) { /* ignora */ }
+            try {
+                const old = JSON.parse(localStorage.getItem(FAV_KEY) || 'null');
+                if (old && old.key) {
+                    const migrated = [{ key: old.key, name: old.name, logo: old.logo || '', sport: 'soccer' }];
+                    localStorage.setItem(FAVS_KEY, JSON.stringify(migrated));
+                    localStorage.removeItem(FAV_KEY);
+                    return migrated;
+                }
+            } catch (e) { /* ignora */ }
+            return [];
         }
 
-        function saveFavorite() {
+        function saveFavorites() {
             try {
-                if (favorite) localStorage.setItem(FAV_KEY, JSON.stringify(favorite));
-                else localStorage.removeItem(FAV_KEY);
+                if (favorites.length) localStorage.setItem(FAVS_KEY, JSON.stringify(favorites));
+                else localStorage.removeItem(FAVS_KEY);
             } catch (e) { /* storage non disponibile: la scelta vale solo per questa sessione */ }
         }
 
         const teamKey = team => String(team?.id || team?.name || '');
 
         function isFav(team) {
-            if (!favorite || !team) return false;
-            return teamKey(team) === favorite.key || (!!team.name && team.name === favorite.name);
+            if (!team) return false;
+            return favorites.some(f => teamKey(team) === f.key || (!!team.name && team.name === f.name));
         }
 
         function findTeam(key) {
@@ -1743,21 +1891,26 @@
                 if (teamKey(m.homeTeam) === key) return m.homeTeam;
                 if (teamKey(m.awayTeam) === key) return m.awayTeam;
             }
+            for (const m of topMatches.values()) {
+                if (teamKey(m.homeTeam) === key) return m.homeTeam;
+                if (teamKey(m.awayTeam) === key) return m.awayTeam;
+            }
             return null;
         }
 
-        function favoriteTeam() {
-            return findTeam(favorite.key) || { id: favorite.key, name: favorite.name, logo: favorite.logo };
+        function favoriteTeams() {
+            return favorites.map(f => findTeam(f.key) || { id: f.key, name: f.name, logo: f.logo || '' });
         }
 
         function toggleFavorite(key, name, logo = '') {
-            if (favorite && (favorite.key === key || favorite.name === name)) {
-                favorite = null;
+            const i = favorites.findIndex(f => f.key === key || f.name === name);
+            if (i >= 0) {
+                favorites.splice(i, 1);
             } else {
                 const team = findTeam(key);
-                favorite = { key, name: team?.name || name, logo: team?.logo || logo || '' };
+                favorites.push({ key, name: team?.name || name, logo: team?.logo || logo || '', sport: selectedSport });
             }
-            saveFavorite();
+            saveFavorites();
             render();
         }
 
@@ -1789,7 +1942,7 @@
         }, true);
 
         function starHtml(team, fav) {
-            const label = fav ? `Rimuovi ${team.name} dalle preferite` : `Imposta ${team.name} come squadra preferita`;
+            const label = isFav(team) ? `Rimuovi ${team.name} dalle preferite` : `Aggiungi ${team.name} alle preferite`;
             return `<button type="button" class="star" data-key="${escapeHtml(teamKey(team))}" data-name="${escapeHtml(team.name)}" data-logo="${escapeHtml(team.logo || '')}" aria-pressed="${fav ? 'true' : 'false'}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}"><svg width="15" height="15" viewBox="0 0 24 24" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 16.9 6.7 19.7l1.1-5.9L3.5 9.7l5.9-.8z"/></svg></button>`;
         }
 
@@ -1810,13 +1963,16 @@
             return 'SCHEDULED';
         }
 
-        function espnTeam(competitor) {
+        function espnTeam(competitor, sport = 'soccer') {
             const t = competitor.team || {};
             const id = String(t.id ?? '');
+            // Gli stemmi ESPN vivono sotto /teamlogos/{sport}/500/. Per gli
+            // sport individuali (tennis, golf…) non c'è stemma: si usano le iniziali.
+            const logoSports = ['soccer', 'basketball', 'american-football', 'baseball', 'ice-hockey'];
             return {
                 id,
                 name: t.displayName || t.shortDisplayName || t.name || 'Squadra',
-                logo: t.logo || (id ? `https://a.espncdn.com/i/teamlogos/soccer/500/${id}.png` : '')
+                logo: t.logo || (id && logoSports.includes(sport) ? `https://a.espncdn.com/i/teamlogos/${sport}/500/${id}.png` : '')
             };
         }
 
@@ -1843,8 +1999,11 @@
 
         function normalizeEvent(ev, league) {
             const comp = ev.competitions?.[0];
-            const home = comp?.competitors?.find(c => c.homeAway === 'home');
-            const away = comp?.competitors?.find(c => c.homeAway === 'away');
+            // Calcio/basket/ecc.: home/away. Tennis e altri: i primi due
+            // concorrenti in ordine (nessun home/away nel dato ESPN).
+            const comps = comp?.competitors || [];
+            const home = comps.find(c => c.homeAway === 'home') || comps[0];
+            const away = comps.find(c => c.homeAway === 'away') || comps[1];
             if (!home || !away || !ev.date) return null;
             const st = ev.status || comp.status || {};
             const status = mapStatus(st.type);
@@ -1853,13 +2012,15 @@
             const pa = num(away.shootoutScore);
             return {
                 id: String(ev.id),
+                sport: league.sport,
+                espnSport: league.espn || league.sport,
                 utcDate: new Date(ev.date).toISOString(),
                 status,
                 clock: st.type?.state === 'in' ? (st.displayClock || '') : '',
                 detail: status === 'FINISHED' ? String(st.type?.shortDetail || '') : '',
-                competition: { code: league.code, name: league.name, slug: league.slug },
-                homeTeam: espnTeam(home),
-                awayTeam: espnTeam(away),
+                competition: { code: league.code, name: league.name, slug: league.slug, sport: league.sport },
+                homeTeam: espnTeam(home, league.espn || league.sport),
+                awayTeam: espnTeam(away, league.espn || league.sport),
                 score: {
                     fullTime: { home: started ? num(home.score) : null, away: started ? num(away.score) : null },
                     penalties: ph != null && pa != null ? { home: ph, away: pa } : null
@@ -1873,7 +2034,7 @@
 
         async function fetchLeague(league, date) {
             // ESPN non accetta intervalli di date (dates=DA-A risponde 400): una richiesta per giorno.
-            const url = `${ESPN_URL}/${league.slug}/scoreboard?dates=${ymd(date)}&limit=400`;
+            const url = `${ESPN_BASE}/${league.espn || league.sport}/${league.slug}/scoreboard?dates=${ymd(date)}&limit=400`;
             let lastError;
             for (let attempt = 0; attempt < 3; attempt++) {
                 try {
@@ -1907,12 +2068,29 @@
             return results;
         }
 
+        // Si scaricano solo le leghe dello sport scelto + quelle delle
+        // squadre preferite: con ~20 sport, scaricarle tutte a ogni
+        // aggiornamento sarebbe lento e pesante.
+        function fetchLeagues() {
+            const codes = new Set();
+            const out = [];
+            const add = l => { if (l && !codes.has(l.code)) { codes.add(l.code); out.push(l); } };
+            leagues.filter(l => l.sport === selectedSport).forEach(add);
+            for (const f of favorites) {
+                for (const m of store.values()) {
+                    if (isFav(m.homeTeam) || isFav(m.awayTeam)) add(leagues.find(x => x.code === m.competition?.code));
+                }
+            }
+            return out;
+        }
+
         async function fetchRange(from, to) {
             const dates = [];
             for (let d = new Date(from); d <= to; d = addDays(d, 1)) dates.push(new Date(d));
             const jobs = [];
             const owners = [];
-            for (const league of leagues) {
+            const wanted = fetchLeagues();
+            for (const league of wanted) {
                 for (const date of dates) {
                     jobs.push(() => fetchLeague(league, date));
                     owners.push(league.code);
@@ -1923,25 +2101,14 @@
             // così non si sostituiscono dati completi con dati parziali.
             const matches = [];
             const okCodes = [];
-            for (const league of leagues) {
+            for (const league of wanted) {
                 const mine = results.filter((_, i) => owners[i] === league.code);
                 if (mine.every(r => r.ok)) {
                     okCodes.push(league.code);
                     mine.forEach(r => matches.push(...r.value));
                 }
             }
-            return { matches, okCodes, failed: leagues.length - okCodes.length };
-        }
-
-        async function loadArchive() {
-            const response = await fetch(`${FALLBACK_URL}?v=${Date.now()}`, { cache: 'no-store' });
-            if (!response.ok) throw new Error('Dati non raggiungibili. Riprova tra poco.');
-            const data = await response.json();
-            store.clear();
-            (Array.isArray(data.matches) ? data.matches : []).forEach(m => store.set(String(m.id), m));
-            windowFrom = data.from || '';
-            windowTo = data.to || '';
-            source = 'archive';
+            return { matches, okCodes, failed: wanted.length - okCodes.length };
         }
 
         async function doRefresh(mode) {
@@ -1997,15 +2164,93 @@
             return day < windowFrom || formatDate(addDays(currentDate, 3)) > windowTo;
         }
 
+        // ---- Risultati principali di oggi (multi-sport) ----
+        // Una sola richiesta al giorno per la lega di punta di ogni sport:
+        // live prima, poi i risultati finiti di oggi, al massimo 2 per lega.
+        function topLeagues() {
+            return SPORTS.filter(s => s.top).map(s => {
+                const l = s.leagues.find(x => x.code === s.top) || s.leagues[0];
+                return { ...l, sport: s.id, espn: s.espn, standings: s.standings };
+            });
+        }
+
+        async function loadTop() {
+            const today = new Date();
+            const jobs = topLeagues().map(l => () => fetchLeague(l, today));
+            const results = await runPool(jobs, 6);
+            topMatches.clear();
+            const pool = [];
+            results.forEach(r => { if (r.ok) pool.push(...r.value); });
+            pool.forEach(m => topMatches.set(m.id, m));
+            const byLeague = new Map();
+            const live = pool.filter(isLive).sort((a, b) => leagueOrder(a.competition?.code) - leagueOrder(b.competition?.code) || byTime(a, b));
+            const done = pool.filter(isFinished).sort((a, b) => String(b.utcDate).localeCompare(String(a.utcDate)));
+            const picked = [];
+            const take = (list) => {
+                for (const m of list) {
+                    if (picked.length >= 8) break;
+                    const n = byLeague.get(m.competition?.code) || 0;
+                    if (n >= 2) continue;
+                    byLeague.set(m.competition?.code, n + 1);
+                    picked.push(m);
+                }
+            };
+            take(live);
+            take(done);
+            topLoaded = true;
+            renderTop(picked);
+        }
+
+        function renderTop(picked) {
+            if (!topSection) return;
+            if (!picked.length) {
+                topCount.textContent = '';
+                setHtml('top', topContainer, '<div class="note">Oggi non ci sono ancora risultati principali: torna pi\u00f9 tardi, i risultati arrivano in diretta.</div>');
+                return;
+            }
+            topCount.textContent = String(picked.length);
+            const cards = picked.map(m => favCardHtml(m, isLive(m) ? 'In diretta' : (isFinished(m) ? 'Risultato' : 'Oggi'))).join('');
+            setHtml('top', topContainer, `<div class="favcards">${cards}</div>`);
+        }
+
+        // ---- Selettore sport (calcio primo, sempre selezionato di default) ----
+        function renderSportSeg() {
+            if (!sportSeg) return;
+            sportSeg.innerHTML = SPORTS.map(s => {
+                const active = s.id === selectedSport;
+                return `<button type="button" class="chip sportchip${active ? ' active' : ''}" data-sport="${s.id}" aria-pressed="${active ? 'true' : 'false'}" title="${escapeHtml(s.name)}"><svg aria-hidden="true"><use href="#${s.icon}"/></svg>${escapeHtml(s.name)}</button>`;
+            }).join('');
+        }
+
+        // ---- Campionati minori italiani (calcio) ----
+        // Solo dati reali: queste leghe NON sono in `leagues`, quindi non
+        // vengono scaricate. Appaiono solo quando ESPN le copre.
+        const MINOR_LEAGUES = [
+            { name: 'Serie D', note: 'Quarta serie italiana' },
+            { name: 'Eccellenza', note: 'Campionati regionali' },
+            { name: 'Giovanili \u00b7 Primavera', note: 'Campionati giovanili' },
+            { name: 'Calcio a 5', note: 'Futsal' },
+            { name: 'Femminile', note: 'Serie A femminile e giovanili' }
+        ];
+
+        function minorLeaguesHtml() {
+            const rows = MINOR_LEAGUES.map(l => `<div class="minor-row"><div><div class="mname">${escapeHtml(l.name)}</div><div class="mnote">${escapeHtml(l.note)}</div></div><span class="soon">In arrivo</span></div>`).join('');
+            return `<section class="section"><div class="section-head"><h2>Campionati minori italiani</h2></div><div class="minor">${rows}</div><p class="pred-note">Queste leghe appariranno qui solo quando ESPN le fornir\u00e0: niente dati inventati.</p></section>`;
+        }
+
         // ---- Rendering: elenco ----
         function leagueOk(m) {
             return !selectedLeague || m.competition?.code === selectedLeague;
         }
 
+        const sportOf = m => m.sport || m.competition?.sport || 'soccer';
+        const sportOk = m => sportOf(m) === selectedSport;
+
         function matchesForDay(date) {
             const day = formatDate(date);
             return [...store.values()].filter(m => {
                 if (!m.utcDate || formatDate(new Date(m.utcDate)) !== day) return false;
+                if (!sportOk(m)) return false;
                 return leagueOk(m);
             });
         }
@@ -2147,7 +2392,7 @@
             const cur = formatDate(currentDate);
             const days = new Set();
             for (const m of store.values()) {
-                if (!m.utcDate || !leagueOk(m)) continue;
+                if (!m.utcDate || !leagueOk(m) || !sportOk(m)) continue;
                 const d = formatDate(new Date(m.utcDate));
                 if (dir > 0 ? d > cur : d < cur) days.add(d);
             }
@@ -2206,30 +2451,36 @@
         }
 
         function renderFavorite() {
-            if (!favorite) {
+            if (!favorites.length) {
                 favHint.hidden = false;
                 favSection.hidden = true;
                 lastHtml.fav = null;
                 return;
             }
 
-            const team = favoriteTeam();
             favHint.hidden = true;
-
-            const mine = [...store.values()].filter(m => isFav(m.homeTeam) || isFav(m.awayTeam)).sort(byTime);
-            const live = mine.find(isLive);
-            const next = mine.find(isUpcoming);
-            const last = [...mine].reverse().find(isFinished);
-
-            const cards = [];
-            if (live) cards.push(favCardHtml(live, 'In diretta'));
-            else if (last) cards.push(favCardHtml(last, 'Ultimo risultato'));
-            if (next) cards.push(favCardHtml(next, 'Prossima partita'));
-
+            const teams = favoriteTeams();
+            const picked = [];
+            const seen = new Set();
+            const pushCard = (match, label) => {
+                if (!match || seen.has(match.id) || picked.length >= 6) return;
+                seen.add(match.id);
+                picked.push({ match, label });
+            };
+            const all = [...store.values(), ...topMatches.values()];
+            for (const team of teams) {
+                const mine = all
+                    .filter(m => teamKey(m.homeTeam) === team.id || teamKey(m.awayTeam) === team.id || m.homeTeam?.name === team.name || m.awayTeam?.name === team.name)
+                    .sort(byTime);
+                pushCard(mine.find(isLive), 'In diretta');
+                pushCard([...mine].reverse().find(isFinished), 'Ultimo risultato');
+                pushCard(mine.find(isUpcoming), 'Prossima partita');
+            }
             favSection.hidden = false;
-            setHtml('fav', favContainer, cards.length
-                ? `<div class="favcards">${cards.join('')}</div>`
-                : `<div class="note">Nessuna partita di ${escapeHtml(team.name)} nelle competizioni seguite, nei prossimi giorni.</div>`);
+            const chips = teams.map(t => `<span class="favchip">${crestHtml(t, 'sm')}${escapeHtml(t.name)}<button type="button" data-fav-remove="${escapeHtml(t.id)}" aria-label="Rimuovi ${escapeHtml(t.name)} dalle preferite">×</button></span>`).join('');
+            setHtml('fav', favContainer, (chips ? `<div class="favchips">${chips}</div>` : '') + (picked.length
+                ? `<div class="favcards">${picked.map(p => favCardHtml(p.match, p.label)).join('')}</div>`
+                : `<div class="note">Nessuna partita delle tue squadre nelle competizioni seguite, nei prossimi giorni.</div>`));
         }
 
         function renderUpdated() {
@@ -2264,7 +2515,7 @@
             const day = matchesForDay(currentDate);
             // Oggi si mostrano tutte le partite in corso, anche quelle iniziate prima di mezzanotte
             const live = (viewingToday
-                ? [...store.values()].filter(m => isLive(m) && leagueOk(m))
+                ? [...store.values()].filter(m => isLive(m) && sportOk(m) && leagueOk(m))
                 : day.filter(isLive)).sort(byTime);
             const liveIds = new Set(live.map(m => m.id));
             const rest = day.filter(m => !liveIds.has(m.id));
@@ -2274,6 +2525,7 @@
             const counts = { all: live.length + rest.length, live: live.length, results: results.length, upcoming: upcoming.length };
             renderStatusSeg(counts);
             renderViewSeg();
+            renderSportSeg();
 
             let html;
             if (view === 'standings') {
@@ -2293,6 +2545,7 @@
             } else {
                 html = emptyHtml('Nessuna partita per questa data.');
             }
+            if (view === 'matches' && selectedSport === 'soccer') html += minorLeaguesHtml();
             setHtml('list', listContainer, html);
 
             renderFavorite();
@@ -2309,7 +2562,7 @@
         function renderLeagueFilters() {
             const container = $('leagueFilterContainer');
             container.innerHTML = '';
-            [{ code: '', name: 'Tutte le competizioni' }, ...leagues].forEach(league => {
+            [{ code: '', name: 'Tutte le competizioni' }, ...leagues.filter(l => l.sport === selectedSport)].forEach(league => {
                 const btn = document.createElement('button');
                 btn.className = 'chip';
                 btn.type = 'button';
@@ -2425,19 +2678,28 @@
             }).filter(g => g.rows.length);
         }
 
+        const standingsKey = league => `${league.espn || league.sport}/${league.slug}`;
+        const sportHasStandings = sport => (SPORTS.find(s => s.id === sport) || {}).standings !== false;
+
         async function loadStandings(code, force = false) {
             const league = leagues.find(l => l.code === code);
             if (!league) return;
-            const cur = standings.get(league.slug) || {};
+            if (!sportHasStandings(league.sport)) {
+                standings.set(standingsKey(league), { groups: null, ts: Date.now(), error: 'Per questo sport non c’è una classifica su ESPN.' });
+                if (view === 'standings') render();
+                return;
+            }
+            const key = standingsKey(league);
+            const cur = standings.get(key) || {};
             if (cur.loading) return;
             if (!force && cur.groups && Date.now() - cur.ts < 120000) return;
-            standings.set(league.slug, { ...cur, loading: true });
+            standings.set(key, { ...cur, loading: true });
             try {
-                const res = await fetch(`${ESPN_STANDINGS_URL}/${league.slug}/standings`, { cache: 'no-store' });
+                const res = await fetch(`${ESPN_STANDINGS_BASE}/${league.espn || league.sport}/${league.slug}/standings`, { cache: 'no-store' });
                 if (!res.ok) throw new Error(`Errore ${res.status}`);
-                standings.set(league.slug, { groups: parseStandings(await res.json()), ts: Date.now(), error: null });
+                standings.set(key, { groups: parseStandings(await res.json()), ts: Date.now(), error: null });
             } catch (err) {
-                standings.set(league.slug, { groups: cur.groups, ts: cur.ts || 0, error: err.message || 'Errore di rete' });
+                standings.set(key, { groups: cur.groups, ts: cur.ts || 0, error: err.message || 'Errore di rete' });
             }
             if (view === 'standings') render();
         }
@@ -2462,11 +2724,11 @@
 
         function standingsViewHtml() {
             if (!selectedLeague) {
-                const picks = leagues.map(l => `<button type="button" data-pick="${escapeHtml(l.code)}">${escapeHtml(l.name)}</button>`).join('');
+                const picks = leagues.filter(l => l.sport === selectedSport).map(l => `<button type="button" data-pick="${escapeHtml(l.code)}">${escapeHtml(l.name)}</button>`).join('');
                 return `<section class="section"><div class="note"><strong>Scegli una competizione</strong>Seleziona un torneo qui sopra per vedere la classifica.<div class="jump">${picks}</div></div></section>`;
             }
             const league = leagues.find(l => l.code === selectedLeague);
-            const st = standings.get(league.slug);
+            const st = standings.get(standingsKey(league));
             if (!st || (st.loading && !st.groups)) {
                 return '<section class="section"><div class="note">Caricamento classifica…</div></section>';
             }
@@ -2571,13 +2833,17 @@
             return m.competition?.slug || leagues.find(l => l.code === m.competition?.code)?.slug || '';
         }
 
+        function espnSportFor(m) {
+            return m.espnSport || m.competition?.espnSport || leagues.find(l => l.code === m.competition?.code)?.espn || 'soccer';
+        }
+
         async function loadDetail(id) {
             const m = store.get(id) || dlgMatch;
             if (!m) return;
             const slug = slugFor(m);
             try {
                 if (!slug) throw new Error('Competizione non riconosciuta.');
-                const res = await fetch(`${ESPN_URL}/${slug}/summary?event=${encodeURIComponent(id)}`, { cache: 'no-store' });
+                const res = await fetch(`${ESPN_BASE}/${espnSportFor(m)}/${slug}/summary?event=${encodeURIComponent(id)}`, { cache: 'no-store' });
                 if (!res.ok) throw new Error(`ESPN ha risposto ${res.status}`);
                 details.set(id, { data: await res.json() });
             } catch (err) {
@@ -2650,6 +2916,7 @@
 
         function tabsFor(m, d) {
             const tabs = [hasStarted(m) ? { id: 'cronaca', label: 'Cronaca' } : { id: 'info', label: 'Info' }];
+            tabs.push({ id: 'pred', label: 'Pronostico' });
             if (d && hasStats(d)) tabs.push({ id: 'stats', label: 'Statistiche' });
             if (d && hasLineups(d)) tabs.push({ id: 'lineups', label: 'Formazioni' });
             const vids = d ? videoList(d) : [];
@@ -2931,7 +3198,79 @@
             player.play?.().catch(() => {});
         }
 
+        // ---- Pronostici (local-first) ----
+        // I pronostici vivono prima nel browser (localStorage). Quando sarà
+        // attivo il database Turso, avranno la stessa forma della tabella
+        // `predictions` in db/predictions.sql — poche migliaia di righe
+        // occupano pochi kilobyte: NON servono 10 GB.
+        function getUserId() {
+            try {
+                let id = localStorage.getItem(USER_KEY);
+                if (!id) {
+                    id = (crypto.randomUUID ? crypto.randomUUID() : 'u-' + Date.now() + '-' + Math.random().toString(36).slice(2));
+                    localStorage.setItem(USER_KEY, id);
+                }
+                return id;
+            } catch (e) { return 'anon'; }
+        }
+
+        function readPredictions() {
+            try { return JSON.parse(localStorage.getItem(PRED_KEY) || '{}') || {}; }
+            catch (e) { return {}; }
+        }
+
+        function savePrediction(matchId, home, away) {
+            const all = readPredictions();
+            const m = store.get(String(matchId)) || topMatches.get(String(matchId));
+            all[String(matchId)] = {
+                user_id: getUserId(),
+                match_id: String(matchId),
+                sport: m ? sportOf(m) : selectedSport,
+                home_score: home,
+                away_score: away,
+                created_at: new Date().toISOString()
+            };
+            try { localStorage.setItem(PRED_KEY, JSON.stringify(all)); } catch (e) { /* storage non disponibile */ }
+        }
+
+        function savePredictionFromForm() {
+            const h = parseInt(document.getElementById('predHome')?.value, 10);
+            const a = parseInt(document.getElementById('predAway')?.value, 10);
+            if (!Number.isInteger(h) || !Number.isInteger(a) || h < 0 || a < 0 || h > 20 || a > 20) {
+                alert('Inserisci due punteggi validi (da 0 a 20).');
+                return;
+            }
+            if (!openId) return;
+            savePrediction(openId, h, a);
+            renderDialog();
+        }
+
+        function predictionHtml(m) {
+            const saved = readPredictions()[String(m.id)];
+            const finished = isFinished(m);
+            const sh = m.score?.fullTime?.home;
+            const sa = m.score?.fullTime?.away;
+            let result = '';
+            if (saved && finished && sh != null && sa != null) {
+                const ok = saved.home_score === sh && saved.away_score === sa;
+                result = `<p class="pred-note">${ok ? 'Pronostico azzeccato!' : `Risultato finale ${sh} \u2013 ${sa}: pronostico non azzeccato.`}</p>`;
+            }
+            return `<div class="pred">
+                <p><strong>Il tuo pronostico</strong> \u2014 ${escapeHtml(m.homeTeam.name)} vs ${escapeHtml(m.awayTeam.name)}</p>
+                <div class="pred-row">
+                    <label>${escapeHtml(m.homeTeam.name)} <input id="predHome" type="number" min="0" max="20" inputmode="numeric" value="${saved ? saved.home_score : ''}" ${finished ? 'disabled' : ''}></label>
+                    <span>\u2013</span>
+                    <label>${escapeHtml(m.awayTeam.name)} <input id="predAway" type="number" min="0" max="20" inputmode="numeric" value="${saved ? saved.away_score : ''}" ${finished ? 'disabled' : ''}></label>
+                    ${finished ? '' : '<button type="button" class="retry" data-pred-save>Salva pronostico</button>'}
+                </div>
+                ${saved ? `<p class="pred-note">Pronostico salvato: ${saved.home_score} \u2013 ${saved.away_score} (${new Date(saved.created_at).toLocaleDateString('it-IT')}).</p>` : '<p class="pred-note">Nessun pronostico salvato per questa partita.</p>'}
+                ${result}
+                <p class="pred-note">Salvato sul tuo dispositivo, senza account. Quando il database Turso sar\u00e0 attivo, i pronostici avranno la stessa forma della tabella <code>predictions</code> in db/predictions.sql \u2014 bastano pochi megabyte, non 10 GB.</p>
+            </div>`;
+        }
+
         function dlgBodyHtml(m, d, det, tab) {
+            if (tab === 'pred') return predictionHtml(m);
             if (!d) {
                 if (det.error) {
                     return `<div class="note error"><strong>Dettagli non disponibili</strong>${escapeHtml(det.error.message || 'Riprova tra poco.')}<br><button type="button" class="retry" data-retry>Riprova</button></div>`;
@@ -2979,11 +3318,12 @@
                 `<button type="button" class="theme-opt" data-theme-id="${t.id}" aria-pressed="${t.id === themePref ? 'true' : 'false'}"><span class="sw" style="background:${t.swatch}"><i style="background:${t.dot}"></i></span>${t.name}</button>`
             ).join('');
             let fav;
-            if (favorite) {
-                const team = favoriteTeam();
-                fav = `<div class="set-fav">${crestHtml(team, 'sm')}<span class="fname">${escapeHtml(team.name)}</span><button type="button" id="favClear">Rimuovi</button></div>`;
+            if (favorites.length) {
+                const teams = favoriteTeams();
+                fav = teams.map(t => `<div class="set-fav">${crestHtml(t, 'sm')}<span class="fname">${escapeHtml(t.name)}</span><button type="button" data-fav-remove="${escapeHtml(t.id)}">Rimuovi</button></div>`).join('')
+                    + `<button type="button" id="favClear">Rimuovi tutte</button>`;
             } else {
-                fav = '<p class="set-empty">Nessuna squadra scelta. Tocca la stella accanto a una squadra per sceglierla come preferita.</p>';
+                fav = '<p class="set-empty">Nessuna squadra scelta. Tocca la stella accanto a una squadra per aggiungerla alle preferite.</p>';
             }
             setHtml('settings', $('themeMenu'), `<section><h2>Squadra preferita</h2>${fav}</section><section><h2>Tema</h2><div class="theme-grid">${themes}</div></section>`);
         }
@@ -3015,9 +3355,11 @@
             document.body.dataset.mode = view;
             renderViewSeg();
             renderLeagueFilters();
+            renderSportSeg();
             setupChipNav();
             updateDateUI();
             load().then(scheduleTick);
+            loadTop();
             setInterval(() => {
                 if (view === 'standings' && selectedLeague && !document.hidden) loadStandings(selectedLeague, true);
             }, 120000);
@@ -3085,7 +3427,27 @@
                 const themeOpt = t.closest('.theme-opt');
                 if (themeOpt) { applyTheme(themeOpt.dataset.themeId); return; }
 
-                if (t.closest('#favClear')) { favorite = null; saveFavorite(); render(); return; }
+                if (t.closest('#favClear')) { favorites = []; saveFavorites(); render(); return; }
+
+                const favRm = t.closest('[data-fav-remove]');
+                if (favRm) {
+                    favorites = favorites.filter(f => f.key !== favRm.dataset.favRemove);
+                    saveFavorites(); render(); return;
+                }
+
+                const sportBtn = t.closest('[data-sport]');
+                if (sportBtn) {
+                    selectedSport = sportBtn.dataset.sport;
+                    selectedLeague = null;
+                    renderLeagueFilters();
+                    render();
+                    loaded = false; // forza un nuovo caricamento per lo sport scelto
+                    load();
+                    return;
+                }
+
+                const predSave = t.closest('[data-pred-save]');
+                if (predSave) { savePredictionFromForm(); return; }
 
                 const tab = t.closest('.tab');
                 if (tab) {
